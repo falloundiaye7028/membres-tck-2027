@@ -6,10 +6,10 @@ const nets=s=>s.trim().replace(/\s+/g,' ').normalize('NFC'),nom1=()=>{const s=ne
 const cle=s=>nets(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),net=s=>maj(nets(s));
 // ---------- affiche ----------
 // repères de chaque format, en pixels sur 1080 de large. p : photo, n : haut et hauteur de la zone du nom, r : bandeau, c : compteurs
-const F={a:{h:1528,p:[702,814,318,450],n:[934,118],r:1066,c:[1292,38]},st:{h:1920,p:[692,1022,328,528],n:[1160,134],r:1318,c:[1606,40]}},MON={F:'F CFA','€':'EUROS',$:'DOLLARS',reais:'REAIS',pesos:'PESOS','£':'LIVRES',CHF:'CHF'};
+const F={a:{h:1528,p:[596,716,432,546],n:[904,142],r:1066,c:[1292,38]},st:{h:1920,p:[586,896,442,670],n:[1106,176],r:1316,c:[1606,40]}},MON={F:'F CFA','€':'EUROS',$:'DOLLARS',reais:'REAIS',pesos:'PESOS','£':'LIVRES',CHF:'CHF'};
 let fmt='a',ph=null,edition=null,etatN=null,aff=[],db=null,occupe=false,blobs={},chef=false,regler=false;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond_${k}.jpg?v=1`),document.fonts.load('800 46px Nom','Aé€'),img('cachet.png?v=1')]).catch(e=>{delete calques[k];throw e});
+const calques={},charge=k=>calques[k]??=Promise.all([img(`fond_${k}.jpg?v=2`),document.fonts.load('800 46px Nom','Aé€'),img('cachet.png?v=1')]).catch(e=>{delete calques[k];throw e});
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*(s.length-1)};
 function texte(g,s,x,y,z,e,c){g.font=`800 ${z}px Nom`;g.fillStyle=c;[...s].forEach((l,i,a)=>g.fillText(l,x+g.measureText(a.slice(0,i+1).join('')).width-g.measureText(l).width+e*z*i,y))}
@@ -23,13 +23,13 @@ async function dessine(cv,k,v){const f=F[k],[fo,,ca]=await charge(k),S=cv.width/
  const[x,y,w,h]=f.p;g.save();g.beginPath();g.roundRect(x,y,w,h,26);g.clip();
  if(ph){const q=place(f);g.drawImage(ph.c,q.x,q.y,q.w,q.h)}else{g.fillStyle='#b9ccbf';g.beginPath();g.ellipse(x+w/2,y+h*.38,66,84,0,0,7);g.fill();g.beginPath();g.ellipse(x+w/2,y+h,138,150,0,Math.PI,0);g.fill()}g.restore();
  // le cachet de Touba Ca Kanam, sur le coin bas de la photo, loin du visage
- g.save();g.translate(x+w-50,y+h-80);g.rotate(-12*Math.PI/180);g.drawImage(ca,-100,-100,200,200);g.restore();
+ g.save();g.translate(x+w-46,y+h-74);g.rotate(-12*Math.PI/180);g.drawImage(ca,-98,-98,196,196);g.restore();
  // nom : deux lignes au plus ; un nom long est coupé au milieu
- let a=nom1()||'Nom de la personne',b=nom2(),L=[a];const M=596,e=-.045;if(b)L=[a,b];else if(large(g,a,62,e)>M){const m=a.split(' ');let best=null;for(let i=1;i<m.length;i++){const u=m.slice(0,i).join(' '),t=m.slice(i).join(' '),d=Math.max(large(g,u,62,e),large(g,t,62,e));if(!best||d<best[0])best=[d,u,t]}if(best)L=[best[1],best[2]]}
- const mz=f.n[1]/2*.98,zs=L.map(t=>Math.min(L.length>1?mz:84,62*M/large(g,t,62,e)));if(!b&&L[1])zs[0]=zs[1]=Math.min(...zs);if(b)zs[1]=Math.min(zs[1],zs[0]*1.06,54*f.n[1]/118);
+ let a=nom1()||'Nom de la personne',b=nom2(),L=[a];const M=500,e=-.045;if(b)L=[a,b];else if(large(g,a,62,e)>M){const m=a.split(' ');let best=null;for(let i=1;i<m.length;i++){const u=m.slice(0,i).join(' '),t=m.slice(i).join(' '),d=Math.max(large(g,u,62,e),large(g,t,62,e));if(!best||d<best[0])best=[d,u,t]}if(best)L=[best[1],best[2]]}
+ const mz=f.n[1]/2*.98,zs=L.map(t=>Math.min(L.length>1?Math.min(mz,64):84,62*M/large(g,t,62,e)));if(!b&&L[1])zs[0]=zs[1]=Math.min(...zs);if(b)zs[1]=Math.min(zs[1],zs[0]*1.06,62);
  const ht=zs.reduce((t,z)=>t+z,0);let yy=f.n[0]+(f.n[1]-ht)/2;L.forEach((t,i)=>{texte(g,t,52,yy+zs[i]*.864,zs[i],e,'#053D20');yy+=zs[i]});
  // la somme, dans le bandeau incliné
- const so=somme(),gr=so?so.gros:'0',z=Math.min(150,100*506/large(g,gr,100,-.06));g.save();g.translate(352,f.r+75);g.rotate(-3*Math.PI/180);const W=large(g,gr,z,-.06);texte(g,gr,-4-W/2,z*.364,z,-.06,'#fff');
+ const so=somme(),gr=so?so.gros:'0',z=Math.min(150,100*506/large(g,gr,100,-.06));g.save();g.translate(304,f.r+63);g.rotate(-3*Math.PI/180);g.scale(.84,.84);const W=large(g,gr,z,-.06);texte(g,gr,-4-W/2,z*.364,z,-.06,'#fff');
  const tg=MON[$('mon').value],tz=36,tw=large(g,tg,tz,-.045)+36,tx=272-tw,ty=72,th=55.5;g.shadowColor='rgba(0,40,18,.3)';g.shadowBlur=18*S;g.shadowOffsetY=10*S;const d=g.createLinearGradient(tx,ty,tx+tw,ty+th);d.addColorStop(0,'#149150');d.addColorStop(1,'#06552b');g.fillStyle=d;g.beginPath();g.roundRect(tx,ty,tw,th,13.7);g.fill();g.shadowColor='transparent';texte(g,tg,tx+18,ty+8+tz*.864,tz,-.045,'#fff');g.restore();
  // compteurs
  [[v.numero==null?'…':pad(v.numero)],[so&&so.nb?pt(so.nb):'0'],[v.total==null?'…':pt(v.total)]].forEach(([t],i)=>{const zz=f.c[1],cx=40+1000/3*(i+.5);texte(g,t,cx-large(g,t,zz,-.045)/2,f.c[0]+zz*.864,zz,-.045,'#053D20')});g.setTransform(1,0,0,1,0,0)}
