@@ -10,7 +10,7 @@ const F={'45':{h:1350,c:[276,484,528/860,0]},'916':{h:1920,c:[150,716,780/860,0]
 const B={x:498,y:0,w:362,h:542,hx:690,ht:62,hw:225};
 // pays : la zone donne le montant ; le Sénégal garde l'affiche d'origine
 const INT={'45':{f:[112,864,146],n:[286,62],a:[966,118]},'916':{f:[112,1268,188],n:[328,78],a:[1424,138]}};
-const pays=()=>{const o=$('pays').selectedOptions[0],z=o.parentNode.label||'';return{c:o.value,n:o.textContent,int:o.value!='sn',m:/^Eur/.test(z)?'28 €':/^Am/.test(z)?'$34':'17.000 F'}},nomP=c=>[...$('pays').options].find(o=>o.value==c)?.textContent||'';
+const AM={br:'150 reais',ar:'50.000 pesos',ca:'$40'},pays=()=>{const o=$('pays').selectedOptions[0],z=o.parentNode.label||'';return{c:o.value,n:o.textContent,int:o.value!='sn',m:/^Eur/.test(z)?'28 €':/^Am/.test(z)?AM[o.value]||'$34':'17.000 F'}},nomP=c=>[...$('pays').options].find(o=>o.value==c)?.textContent||'';
 let fmt='45',ph=null,edition=null,dernier=null,membres=[],db=null,occupe=false,blobs={},dernierNum=0;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
 const calques={},charge=(k,p)=>calques[k+p.c]??=Promise.all([img(`fond${k}${p.int?'i':''}.jpg?v=13`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé€'),p.int?img(`drapeaux/${p.c}.png`):0]).catch(e=>{delete calques[k+p.c];throw e});
@@ -37,7 +37,7 @@ async function dessine(cv,k,num){const f=F[k],py=pays(),[fo,ca,,dr]=await charge
  // le drapeau, le pays et le montant
  if(py.int){const q=INT[k],[x,y,w]=q.f,h=w*.75;g.setTransform(S,0,0,S,0,0);g.save();g.shadowColor='rgba(0,40,18,.24)';g.shadowBlur=26*S;g.shadowOffsetY=12*S;g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,w,h,16);g.fill();g.restore();
   g.save();g.beginPath();g.roundRect(x,y,w,h,16);g.clip();g.drawImage(dr,x,y,w,h);g.restore();g.strokeStyle='rgba(5,61,32,.2)';g.lineWidth=2;g.beginPath();g.roundRect(x-1,y-1,w+2,h+2,17);g.stroke();
-  texte(g,py.n,q.n[0],y+h/2+q.n[1]*.35,q.n[1],968-q.n[0],-.03,'#053D20');texte(g,py.m,968-large(g,py.m,q.a[1],-.05),q.a[0]+q.a[1]*.96,q.a[1],700,-.05,'#C4232B')}
+  texte(g,py.n,q.n[0],y+h/2+q.n[1]*.35,q.n[1],968-q.n[0],-.03,'#053D20');const zm=Math.min(q.a[1],q.a[1]*(k=='916'?470:550)/large(g,py.m,q.a[1],-.05));texte(g,py.m,968-large(g,py.m,zm,-.05),q.a[0]+q.a[1]*.96-(q.a[1]-zm)*.45,zm,700,-.05,'#C4232B')}
  g.setTransform(1,0,0,1,0,0)}
 let dem=0,tour=Promise.resolve();
 const apercu=()=>{if(dem)return;dem=1;requestAnimationFrame(()=>{dem=0;tour=tour.then(()=>{const c=$('cv');c.height=864*F[fmt].h/1080;return dessine(c,fmt,edition?.numero||(dernier==null?0:dernier+1))}).catch(e=>console.error(e))})};
