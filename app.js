@@ -4,13 +4,13 @@ const $=i=>document.getElementById(i),pad=n=>String(n).padStart(6,'0'),fn=n=>{co
 const net=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('fr').replace(/(^|[\s\-'’.])(\p{L})/gu,(_,a,b)=>a+b.toLocaleUpperCase('fr')),cle=s=>net(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // ---------- affiche ----------
 // repères de chaque format, en pixels sur 1080 de large
-// r : reçu (x, y, échelle, angle) ; c : carte (x, y, échelle, angle)
-const F={'45':{h:1350,r:[56,350,610/660,0],c:[316,682,692/860,-4]},'916':{h:1920,r:[60,556,780/660,0],c:[140,976,876/860,-4]}};
+// c : carte (x, y, échelle, angle)
+const F={'45':{h:1350,c:[232,422,616/860,0]},'916':{h:1920,c:[120,612,840/860,0]}};
 // fenêtre de la photo dans la carte (860 x 542) et place de la tête
 const B={x:498,y:0,w:362,h:542,hx:690,ht:62,hw:225};
 let fmt='45',ph=null,edition=null,dernier=null,membres=[],db=null,occupe=false,blobs={},dernierNum=0;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=8`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
+const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=9`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // texte avec l'espacement serré de l'affiche, sans dépendre de ctx.letterSpacing
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*s.length};
@@ -21,7 +21,7 @@ function place(f){const z=+$('zoom').value,p=ph,e=f.c[2],dx=p.dx/e,dy=p.dy/e;let
  s=Math.max(B.w/p.w,B.h/p.h)*z;return{s,x:B.x+(B.w-p.w*s)/2+dx,y:B.y+(B.h-p.h*s)/2+dy}}
 async function dessine(cv,k,num){const f=F[k],[fo,ca]=await charge(k),S=cv.width/1080,g=cv.getContext('2d');g.imageSmoothingQuality='high';
  g.setTransform(1,0,0,1,0,0);g.drawImage(fo,0,0,cv.width,cv.height);
- const a=net($('prenom').value)||'Prénom',b=net($('nom').value)||'Nom',n=num?fn(num):'N° 000 000',G='#053D20',R='#D6141E',W='#fff';
+ const a=net($('prenom').value)||'Prénom',b=net($('nom').value)||'Nom',n=num?fn(num):'N° 000 000',W='#fff';
  const carte=()=>{g.setTransform(S,0,0,S,0,0);g.translate(f.c[0],f.c[1]);g.scale(f.c[2],f.c[2]);g.rotate(f.c[3]*Math.PI/180)};
  // la photo, dans la fenêtre blanche de la carte
  carte();g.save();g.beginPath();g.roundRect(0,0,860,542,38);g.clip();g.beginPath();g.moveTo(566,0);g.bezierCurveTo(474,170,474,372,566,542);g.lineTo(860,542);g.lineTo(860,0);g.closePath();g.clip();
@@ -31,8 +31,6 @@ async function dessine(cv,k,num){const f=F[k],[fo,ca]=await charge(k),S=cv.width
  const z=Math.min(58,...[a,b].map(t=>100*420/large(g,t,100,-.03)));texte(g,a,44,206+z*.864,z,420,-.03,W);texte(g,b,44,206+z*1.07+z*.864,z,420,-.03,W);texte(g,n,44,430+54*.864,54,390,-.03,W);
  // le cachet, à cheval sur le bord de la photo, sous le visage
  g.translate(540,444);g.rotate(-14*Math.PI/180);g.drawImage(ca,-92,-92,184,184);
- // le numéro sur le reçu, aligné à droite
- g.setTransform(S,0,0,S,0,0);g.translate(f.r[0],f.r[1]);g.scale(f.r[2],f.r[2]);g.rotate(f.r[3]*Math.PI/180);texte(g,n,620-large(g,n,32,-.03),47+32*.864,32,376,-.03,'#4b6656');
  g.setTransform(1,0,0,1,0,0)}
 let dem=0,tour=Promise.resolve();
 const apercu=()=>{if(dem)return;dem=1;requestAnimationFrame(()=>{dem=0;tour=tour.then(()=>{const c=$('cv');c.height=864*F[fmt].h/1080;return dessine(c,fmt,edition?.numero||(dernier==null?0:dernier+1))}).catch(e=>console.error(e))})};
