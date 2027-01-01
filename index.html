@@ -6,6 +6,7 @@
 <style>
 @font-face{font-family:Aff;src:url(A.woff2);font-weight:400}
 @font-face{font-family:Nom;src:url(I8.woff2);font-weight:800}
+@font-face{font-family:Nom;src:url(E8.woff2);font-weight:800;unicode-range:U+20AC}
 :root{--v:#0A7A3B;--f:#053D20;--r:#C8121A;--or:#F7C948;--l:#D5E0D8;--g:#4B6154}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:light;background:#fff;color:var(--f);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -14,7 +15,7 @@ h1,h2{font-family:Aff,Impact,sans-serif;font-weight:400;line-height:1.08;margin:
 button,.b{font:700 16px Inter,sans-serif;min-height:48px;padding:12px 18px;border-radius:10px;border:0;background:var(--v);color:#fff;cursor:pointer}
 button:disabled{background:#A9BBB0;cursor:not-allowed}button.s{background:#fff;color:var(--f);border:2px solid var(--l)}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}[hidden]{display:none!important}
-input[type=text],input[type=number]{width:100%;min-height:50px;font:600 17px Inter,sans-serif;color:var(--f);background:#fff;border:2px solid var(--l);border-radius:10px;padding:10px 14px}
+select,input[type=text],input[type=number]{width:100%;min-height:50px;font:600 17px Inter,sans-serif;color:var(--f);background:#fff;border:2px solid var(--l);border-radius:10px;padding:10px 14px}
 label{font-weight:600}.n{color:var(--g);font-size:14px}.err{color:var(--r);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -34,10 +35,11 @@ form{display:grid;gap:20px;align-content:start}.z{display:flex;gap:16px;align-it
 <form id="fi" hidden><h2>Première ouverture</h2><p>Choisissez deux codes. Gardez le premier pour vous et donnez le second à vos collaborateurs.</p><div><label for="qui2">Votre prénom</label><input type="text" id="qui2" maxlength="30" autocomplete="given-name"></div><div><label for="c1">Votre code de responsable</label><input type="password" id="c1" autocomplete="new-password"><small class="n">8 caractères au moins</small></div><div><label for="c2">Le code de l'équipe</label><input type="password" id="c2" autocomplete="new-password"><small class="n">8 caractères au moins, différent du premier</small></div><label class="ck"><input type="checkbox" id="vc"><span>Afficher les codes</span></label><button>Enregistrer les codes</button><p class="n">Notez-les dans un endroit sûr : ils ne peuvent pas être retrouvés.</p><p id="im" role="status" class="err"></p></form></section>
 <div id="app" hidden><main class="c"><form id="f" novalidate>
 <div id="edit" hidden><span>Vous refaites le visuel <b id="editN"></b>. Le numéro ne change pas.</span><button type="button" class="s" id="annul">Annuler</button></div>
+<div><label for="pays">Pays du membre</label><select id="pays"><option value="sn">Sénégal</option><optgroup label="Afrique (17.000 F)"><option value="za">Afrique du Sud</option><option value="dz">Algérie</option><option value="ao">Angola</option><option value="bj">Bénin</option><option value="bf">Burkina Faso</option><option value="cm">Cameroun</option><option value="cv">Cap-Vert</option><option value="cf">Centrafrique</option><option value="cg">Congo</option><option value="ci">Côte d'Ivoire</option><option value="eg">Égypte</option><option value="et">Éthiopie</option><option value="ga">Gabon</option><option value="gm">Gambie</option><option value="gh">Ghana</option><option value="gn">Guinée</option><option value="gq">Guinée équatoriale</option><option value="gw">Guinée-Bissau</option><option value="ke">Kenya</option><option value="lr">Liberia</option><option value="ly">Libye</option><option value="ml">Mali</option><option value="ma">Maroc</option><option value="mr">Mauritanie</option><option value="mz">Mozambique</option><option value="ne">Niger</option><option value="ng">Nigeria</option><option value="cd">RD Congo</option><option value="rw">Rwanda</option><option value="sl">Sierra Leone</option><option value="td">Tchad</option><option value="tg">Togo</option><option value="tn">Tunisie</option></optgroup><optgroup label="Europe (28 €)"><option value="de">Allemagne</option><option value="at">Autriche</option><option value="be">Belgique</option><option value="dk">Danemark</option><option value="es">Espagne</option><option value="fi">Finlande</option><option value="fr">France</option><option value="gr">Grèce</option><option value="ie">Irlande</option><option value="it">Italie</option><option value="lu">Luxembourg</option><option value="no">Norvège</option><option value="nl">Pays-Bas</option><option value="pl">Pologne</option><option value="pt">Portugal</option><option value="cz">République tchèque</option><option value="ro">Roumanie</option><option value="gb">Royaume-Uni</option><option value="se">Suède</option><option value="ch">Suisse</option></optgroup><optgroup label="Amérique ($34)"><option value="ar">Argentine</option><option value="br">Brésil</option><option value="ca">Canada</option><option value="us">États-Unis</option></optgroup></select></div>
 <div><input type="file" id="photo" accept="image/*"><label class="z" for="photo" id="zone"><span id="zt">Photo du membre<br><small class="n">De face, bien éclairée, de la tête à la poitrine</small></span><i id="zb">Choisir</i></label><p id="pm" role="status" class="n" style="margin-top:8px"></p></div>
 <div class="duo"><div><label for="prenom">Prénom</label><input type="text" id="prenom" autocapitalize="words" maxlength="40" autocomplete="off"></div><div><label for="nom">Nom</label><input type="text" id="nom" autocapitalize="words" maxlength="30" autocomplete="off"></div></div>
 <p id="dbl" class="err" hidden></p>
-<div><label class="ck"><input type="checkbox" id="ok1"><span>J'ai vérifié le paiement : 12.000 F + 5.000 F = 17.000 F CFA reçus.</span></label><label class="ck"><input type="checkbox" id="ok2"><span>Le membre accepte que sa photo et son nom soient publiés.</span></label></div>
+<div><label class="ck"><input type="checkbox" id="ok1"><span id="ok1t">J'ai vérifié le paiement : 12.000 F + 5.000 F = 17.000 F CFA reçus.</span></label><label class="ck"><input type="checkbox" id="ok2"><span>Le membre accepte que sa photo et son nom soient publiés.</span></label></div>
 <div><button id="go" disabled>Créer le visuel</button><p id="msg" role="status" style="margin-top:10px"></p></div>
 </form>
 <section class="ap" aria-label="Aperçu"><canvas id="cv" width="864" height="1080" aria-label="Aperçu du visuel"></canvas>
@@ -50,9 +52,9 @@ details{border-top:1px solid var(--l);padding-top:14px}summary{cursor:pointer;fo
 <details id="adm" hidden><summary>Régler le prochain numéro</summary><form id="fa"><div><label for="dep">Le prochain membre aura le numéro</label><br><input type="number" id="dep" min="1" max="999999" step="1"></div><button>Enregistrer</button></form><p id="am" role="status" class="n" style="margin-top:8px">Utile si des cartes ont déjà été données. Le numéro peut seulement avancer.</p></details>
 <div class="bt" style="align-items:center"><button type="button" class="s" id="csv" hidden>Télécharger la liste (Excel)</button><span id="csvM" role="status" class="n"></span></div>
 <div><button type="button" class="s" id="sortir">Sortir</button></div>
-<p class="n">Le registre garde le prénom, le nom, le numéro et la date. Les photos ne sont pas gardées.</p></div></section>
+<p class="n">Le registre garde le prénom, le nom, le pays, le numéro et la date. Les photos ne sont pas gardées.</p></div></section>
 </div>
 <script src="ort.wasm.min.js" defer></script>
 <script src="reglage.js?v=2"></script>
-<script src="app.js?v=12" defer></script>
+<script src="app.js?v=13" defer></script>
 </body></html>

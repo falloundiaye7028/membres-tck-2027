@@ -8,9 +8,12 @@ const net=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('fr
 const F={'45':{h:1350,c:[276,484,528/860,0]},'916':{h:1920,c:[150,716,780/860,0]}};
 // fenêtre de la photo dans la carte (860 x 542) et place de la tête
 const B={x:498,y:0,w:362,h:542,hx:690,ht:62,hw:225};
+// pays : la zone donne le montant ; le Sénégal garde l'affiche d'origine
+const INT={'45':{f:[112,864,146],n:[286,62],a:[966,118]},'916':{f:[112,1268,188],n:[328,78],a:[1424,138]}};
+const pays=()=>{const o=$('pays').selectedOptions[0],z=o.parentNode.label||'';return{c:o.value,n:o.textContent,int:o.value!='sn',m:/^Eur/.test(z)?'28 €':/^Am/.test(z)?'$34':'17.000 F'}},nomP=c=>[...$('pays').options].find(o=>o.value==c)?.textContent||'';
 let fmt='45',ph=null,edition=null,dernier=null,membres=[],db=null,occupe=false,blobs={},dernierNum=0;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=12`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
+const calques={},charge=(k,p)=>calques[k+p.c]??=Promise.all([img(`fond${k}${p.int?'i':''}.jpg?v=13`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé€'),p.int?img(`drapeaux/${p.c}.png`):0]).catch(e=>{delete calques[k+p.c];throw e});
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // texte avec l'espacement serré de l'affiche, sans dépendre de ctx.letterSpacing
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*s.length};
@@ -19,7 +22,7 @@ function texte(g,s,x,y,z,max,e,c){const w=large(g,s,z,e);if(w>max)z*=max/w;g.fon
 function place(f){const z=+$('zoom').value,p=ph,e=f.c[2],dx=p.dx/e,dy=p.dy/e;let s;
  if(p.net&&p.t){s=Math.max(B.hw/p.t.w,(B.y+B.h-B.ht)/(p.h-p.t.y));if(p.t.droite)s=Math.max(s,(B.x+B.w-B.hx)/(p.w-p.t.x));s*=z;return{s,x:B.hx-p.t.x*s+dx,y:B.ht-p.t.y*s+dy+(z-1)*B.hw*.35}}
  s=Math.max(B.w/p.w,B.h/p.h)*z;return{s,x:B.x+(B.w-p.w*s)/2+dx,y:B.y+(B.h-p.h*s)/2+dy}}
-async function dessine(cv,k,num){const f=F[k],[fo,ca]=await charge(k),S=cv.width/1080,g=cv.getContext('2d');g.imageSmoothingQuality='high';
+async function dessine(cv,k,num){const f=F[k],py=pays(),[fo,ca,,dr]=await charge(k,py),S=cv.width/1080,g=cv.getContext('2d');g.imageSmoothingQuality='high';
  g.setTransform(1,0,0,1,0,0);g.drawImage(fo,0,0,cv.width,cv.height);
  const a=net($('prenom').value)||'Prénom',b=net($('nom').value)||'Nom',n=num?fn(num):'N° 000 000',W='#fff';
  const carte=()=>{g.setTransform(S,0,0,S,0,0);g.translate(f.c[0],f.c[1]);g.scale(f.c[2],f.c[2]);g.rotate(f.c[3]*Math.PI/180)};
@@ -31,6 +34,10 @@ async function dessine(cv,k,num){const f=F[k],[fo,ca]=await charge(k),S=cv.width
  const z=Math.min(58,...[a,b].map(t=>100*420/large(g,t,100,-.03)));texte(g,a,44,206+z*.864,z,420,-.03,W);texte(g,b,44,206+z*1.07+z*.864,z,420,-.03,W);texte(g,n,44,430+54*.864,54,390,-.03,W);
  // le cachet, à cheval sur le bord de la photo, sous le visage
  g.translate(540,444);g.rotate(-14*Math.PI/180);g.drawImage(ca,-92,-92,184,184);
+ // le drapeau, le pays et le montant
+ if(py.int){const q=INT[k],[x,y,w]=q.f,h=w*.75;g.setTransform(S,0,0,S,0,0);g.save();g.shadowColor='rgba(0,40,18,.24)';g.shadowBlur=26*S;g.shadowOffsetY=12*S;g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,w,h,16);g.fill();g.restore();
+  g.save();g.beginPath();g.roundRect(x,y,w,h,16);g.clip();g.drawImage(dr,x,y,w,h);g.restore();g.strokeStyle='rgba(5,61,32,.2)';g.lineWidth=2;g.beginPath();g.roundRect(x-1,y-1,w+2,h+2,17);g.stroke();
+  texte(g,py.n,q.n[0],y+h/2+q.n[1]*.35,q.n[1],968-q.n[0],-.03,'#053D20');texte(g,py.m,968-large(g,py.m,q.a[1],-.05),q.a[0]+q.a[1]*.96,q.a[1],700,-.05,'#C4232B')}
  g.setTransform(1,0,0,1,0,0)}
 let dem=0,tour=Promise.resolve();
 const apercu=()=>{if(dem)return;dem=1;requestAnimationFrame(()=>{dem=0;tour=tour.then(()=>{const c=$('cv');c.height=864*F[fmt].h/1080;return dessine(c,fmt,edition?.numero||(dernier==null?0:dernier+1))}).catch(e=>console.error(e))})};
@@ -72,6 +79,9 @@ $('zoom').oninput=apercu;$('fmt').onclick=()=>{fmt=fmt=='45'?'916':'45';$('fmt')
 // ---------- formulaire ----------
 function etat(){const a=net($('prenom').value),b=net($('nom').value),q=cle(a+' '+b);const d=a&&b&&membres.find(m=>m.numero!==edition?.numero&&cle(m.prenom+' '+m.nom)===q);$('dbl').hidden=!d;if(d)$('dbl').textContent=`${d.prenom} ${d.nom} a déjà le ${fn(d.numero)}. Si c'est la même personne, utilisez « Refaire » dans la liste.`;
  $('go').disabled=occupe||!db||dernier==null||!ph||!a||!b||!$('ok1').checked||!$('ok2').checked;$('go').textContent=occupe?'Création en cours…':edition?'Refaire le visuel '+fn(edition.numero):'Créer le visuel';$('suivN').textContent=dernier==null?'…':fn(dernier+1).slice(3);$('edit').hidden=!edition;if(edition)$('editN').textContent=fn(edition.numero)}
+const message=()=>{const p=pays();$('ok1t').textContent=p.int&&p.m!='17.000 F'?`J'ai vérifié le paiement : ${p.m} reçus.`:"J'ai vérifié le paiement : 12.000 F + 5.000 F = 17.000 F CFA reçus.";
+ $('txt').value="Je suis membre de Touba Ca Kanam pour 2027.\nÀ votre tour : "+(p.m=='17.000 F'?'12.000 F de contribution annuelle et 5.000 F pour la carte de membre.':p.m+' pour la contribution annuelle et la carte de membre.')+'\nInfos : '+(p.int?'+221 ':'')+'78 544 33 33\nwww.toubacakanam.org';$('wa').href='https://wa.me/?text='+encodeURIComponent($('txt').value)};
+$('pays').onchange=()=>{$('ok1').checked=false;message();etat();apercu()};
 for(const i of['prenom','nom','ok1','ok2'])$(i).addEventListener('input',()=>{etat();apercu()});
 for(const i of['prenom','nom'])$(i).addEventListener('change',()=>{$(i).value=net($(i).value)});
 function vide(){edition=null;ph=null;for(const i of['prenom','nom'])$(i).value='';$('ok1').checked=$('ok2').checked=false;$('zoom').value=1;$('pm').textContent='';$('zb').textContent='Choisir';$('det').hidden=true;$('msg').textContent='';apercu();etat()}
@@ -81,14 +91,14 @@ const garde0=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===nul
 let jeton=garde0('tck_jeton'),qui=garde0('tck_qui')||'',attente=null;
 async function api(action,d={}){let r,o;try{r=await fetch(self.REGISTRE,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({action,jeton,...d})});o=await r.json()}catch{throw{code:'reseau'}}
  if(o.erreur=='session'){jeton=null;garde0('tck_jeton',null);porte('fe')}if(o.erreur)throw{code:o.erreur};return o}
-async function numero(prenom,nom){attente??=crypto.randomUUID();const{numero:n}=await api('creer',{prenom,nom,par:qui,op:attente});attente=null;return n}
+async function numero(prenom,nom){attente??=crypto.randomUUID();const{numero:n}=await api('creer',{prenom,nom,par:qui,op:attente,pays:pays().c});attente=null;return n}
 const enBlob=async(k,n)=>{const c=nouv(2160,F[k].h*2);await dessine(c,k,n);return new Promise((o,x)=>c.toBlob(b=>b?o(b):x(Error('image')),'image/jpeg',.93))};
-$('f').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;occupe=true;etat();const m=$('msg'),a=net($('prenom').value),b=net($('nom').value);m.className='';m.textContent='';for(const x of['prenom','nom'])$(x).disabled=true;
- try{let n;if(edition){n=edition.numero;if(edition.prenom!==a||edition.nom!==b)await api('corriger',{numero:n,prenom:a,nom:b})}else{n=await numero(a,b);dernier=Math.max(dernier,n);edition={numero:n,prenom:a,nom:b};charger()}
+$('f').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;occupe=true;etat();const m=$('msg'),a=net($('prenom').value),b=net($('nom').value);m.className='';m.textContent='';for(const x of['prenom','nom','pays'])$(x).disabled=true;
+ try{let n;if(edition){n=edition.numero;if(edition.prenom!==a||edition.nom!==b||edition.pays!==pays().c){await api('corriger',{numero:n,prenom:a,nom:b,pays:pays().c});edition={numero:n,prenom:a,nom:b,pays:pays().c};charger()}}else{n=await numero(a,b);dernier=Math.max(dernier,n);edition={numero:n,prenom:a,nom:b,pays:pays().c};charger()}
   for(const k of['45','916']){blobs[k]=await enBlob(k,n);const i=$('i'+k);if(i.src)URL.revokeObjectURL(i.src);i.src=URL.createObjectURL(blobs[k])}
-  dernierNum=n;blobs.nom=cle(a+' '+b).replace(/[^a-z0-9]+/g,'_');$('resT').textContent=`${a} ${b}, ${fn(n)}`;$('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});$('res').focus({preventScroll:true})}
+  message();dernierNum=n;blobs.nom=cle(a+' '+b).replace(/[^a-z0-9]+/g,'_');$('resT').textContent=`${a} ${b}, ${fn(n)}`;$('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});$('res').focus({preventScroll:true})}
  catch(x){console.error(x);m.className='err';m.textContent=({occupe:"Un collaborateur crée un visuel en ce moment. Réessayez dans quelques secondes.",session:"Votre accès a expiré. Entrez de nouveau le code."})[x?.code]||"L'enregistrement n'est pas passé. Vérifiez la connexion et réessayez : le numéro ne sera pas compté deux fois."}
- finally{occupe=false;for(const x of['prenom','nom'])$(x).disabled=false;etat();apercu()}};
+ finally{occupe=false;for(const x of['prenom','nom','pays'])$(x).disabled=false;etat();apercu()}};
 const nomF=k=>`TCK_Membre2027_${pad(dernierNum)}_${blobs.nom}_${k=='45'?'4x5':'9x16'}.jpg`;
 function telecharge(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function sauve(k,ok){telecharge(blobs[k],nomF(k));$('dm').textContent=ok}
@@ -96,17 +106,17 @@ for(const k of['45','916']){$('d'+k).onclick=()=>sauve(k,'Image enregistrée.');
  // partage direct du téléphone s'il est permis ici, sinon enregistrement puis envoi
  $('p'+k).onclick=async()=>{const f=new File([blobs[k]],nomF(k),{type:'image/jpeg'});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text:$('txt').value});$('dm').textContent='Image partagée.';return}}catch(e){if(e.name=='AbortError'){$('dm').textContent='Partage annulé.';return}}
   await sauve(k,"Image prête. Ouvrez WhatsApp ou Facebook ci-dessous et ajoutez-la.")}}
-$('txt').value="Je suis membre de Touba Ca Kanam pour 2027.\nÀ votre tour : 12.000 F de contribution annuelle et 5.000 F pour la carte de membre.\nInfos : 78 544 33 33\nwww.toubacakanam.org";
+message();
 const lien=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent($('txt').value);lien();$('txt').oninput=lien;
 $('cop').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').value);$('cm').textContent='Message copié.'}catch{$('txt').focus();$('txt').select();$('cm').textContent='Le message est sélectionné : copiez-le.'}};
 // ---------- registre ----------
 async function liste(){const q=cle($('cherche').value),chi=q.replace(/\D/g,''),r=membres.filter(m=>!q||cle(m.prenom+' '+m.nom).includes(q)||(chi&&pad(m.numero).includes(chi))),v=r.slice(0,60);
  $('regT').textContent=membres.length>1?`${membres.length} membres enregistrés`:membres.length?'1 membre enregistré':'Membres enregistrés';$('regM').textContent=!membres.length?'Aucun membre pour le moment. Le premier visuel créé apparaîtra ici.':!r.length?'Aucun résultat.':r.length>60?`Les 60 plus récents sur ${r.length}. Cherchez un nom pour trouver les autres.`:'';
- $('ul').replaceChildren(...v.map(m=>{const l=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('small'),x=document.createElement('button');b.textContent=fn(m.numero);s.textContent=m.prenom+' '+m.nom;const d=new Date(m.date),par=m.par;p.textContent=(isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+(par?', par '+par:'');s.append(p);x.className='s';x.type='button';x.textContent='Refaire';x.onclick=()=>{vide();edition={numero:m.numero,prenom:m.prenom,nom:m.nom};$('prenom').value=m.prenom;$('nom').value=m.nom;$('res').hidden=true;$('pm').textContent='Remettez la photo du membre.';etat();apercu();scrollTo({top:0,behavior:'smooth'})};l.append(b,s,x);return l}))}
+ $('ul').replaceChildren(...v.map(m=>{const l=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('small'),x=document.createElement('button');b.textContent=fn(m.numero);s.textContent=m.prenom+' '+m.nom;const d=new Date(m.date),par=m.par;p.textContent=(m.pays&&m.pays!='sn'?nomP(m.pays)+', ':'')+(isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+(par?', par '+par:'');s.append(p);x.className='s';x.type='button';x.textContent='Refaire';x.onclick=()=>{vide();$('pays').value=m.pays||'sn';message();edition={numero:m.numero,prenom:m.prenom,nom:m.nom,pays:m.pays||'sn'};$('prenom').value=m.prenom;$('nom').value=m.nom;$('res').hidden=true;$('pm').textContent='Remettez la photo du membre.';etat();apercu();scrollTo({top:0,behavior:'smooth'})};l.append(b,s,x);return l}))}
 $('cherche').oninput=liste;
 // la liste complète, à ouvrir dans Excel
-$('csv').onclick=async()=>{const q=t=>'"'+String(t??'').replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"',l=[...membres].sort((a,b)=>a.numero-b.numero).map(m=>[pad(m.numero),m.prenom,m.nom,m.montant||17000,new Date(m.date).toLocaleDateString('fr-FR')].map(q).join(';'));
- const d=new Blob(['\ufeffNuméro;Prénom;Nom;Montant (F CFA);Date\r\n'+l.join('\r\n')],{type:'text/csv'});telecharge(d,'TCK_Membres_2027.csv');$('csvM').textContent='Liste téléchargée.'};
+$('csv').onclick=async()=>{const q=t=>'"'+String(t??'').replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"',l=[...membres].sort((a,b)=>a.numero-b.numero).map(m=>[pad(m.numero),m.prenom,m.nom,nomP(m.pays||'sn'),m.montant||17000,new Date(m.date).toLocaleDateString('fr-FR')].map(q).join(';'));
+ const d=new Blob(['\ufeffNuméro;Prénom;Nom;Pays;Montant;Date\r\n'+l.join('\r\n')],{type:'text/csv'});telecharge(d,'TCK_Membres_2027.csv');$('csvM').textContent='Liste téléchargée.'};
 $('fa').onsubmit=async e=>{e.preventDefault();const n=Math.floor(+$('dep').value),a=$('am');if(!(n>dernier&&n<1e6)){a.className='err';a.textContent=`Entrez un numéro à partir de ${dernier+1}.`;return}
  try{await api('avancer',{numero:n});dernier=n-1;a.className='n';a.textContent=`C'est réglé : le prochain membre aura le ${fn(n)}.`;etat();apercu()}catch{a.className='err';a.textContent="Le réglage n'est pas passé. Réessayez dans quelques secondes."}};
 // ---------- accès ----------
