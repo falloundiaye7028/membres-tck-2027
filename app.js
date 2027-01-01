@@ -10,7 +10,7 @@ const F={'45':{h:1350,r:[52,448,384/440],c:[474,536,566/860,-2]},'916':{h:1920,r
 const B={x:508,y:8,w:344,h:526,hx:690,ht:60,hw:225};
 let fmt='45',ph=null,edition=null,dernier=null,membres=[],db=null,occupe=false,blobs={},dernierNum=0;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg`),document.fonts.load('800 46px Nom','Aé')]);
+const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=3`),document.fonts.load('800 46px Nom','Aé')]);
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // texte avec l'espacement serré de l'affiche, sans dépendre de ctx.letterSpacing
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*s.length};
@@ -28,10 +28,10 @@ async function dessine(cv,k,num){const f=F[k],[fo]=await charge(k),S=cv.width/10
  if(ph){const q=place(f);g.drawImage(ph.c,q.x,q.y,ph.w*q.s,ph.h*q.s)}
  else{g.fillStyle='#b9ccbf';g.beginPath();g.ellipse(B.hx,210,82,104,0,0,7);g.fill();g.beginPath();g.ellipse(B.hx,545,190,200,0,Math.PI,0);g.fill()}
  g.restore();
- const z=Math.min(60,...[a,b].map(t=>100*462/large(g,t,100,-.03)));texte(g,a,44,218+z*.864,z,462,-.03,W);texte(g,b,44,218+z*1.07+z*.864,z,462,-.03,W);texte(g,n,44,453,54,440,-.03,W);
+ const z=Math.min(60,...[a,b].map(t=>100*462/large(g,t,100,-.03)));texte(g,a,44,218+z*.864,z,462,-.03,W);texte(g,b,44,218+z*1.07+z*.864,z,462,-.03,W);texte(g,n,44,471,54,440,-.03,W);
  // le reçu
  g.setTransform(S,0,0,S,0,0);g.translate(f.r[0],f.r[1]);g.scale(f.r[2],f.r[2]);
- const y=Math.min(46,...[a,b].map(t=>100*376/large(g,t,100,-.03)));texte(g,a,32,552+46*.864,y,376,-.03,G);texte(g,b,32,602+46*.864,y,376,-.03,G);texte(g,n,32,693,38,376,-.03,R);
+ const y=Math.min(46,...[a,b].map(t=>100*376/large(g,t,100,-.03)));texte(g,a,32,552+46*.864,y,376,-.03,G);texte(g,b,32,602+46*.864,y,376,-.03,G);texte(g,n,32,693,38,376,-.03,'#4b6656');
  g.setTransform(1,0,0,1,0,0)}
 let dem=0,tour=Promise.resolve();
 const apercu=()=>{if(dem)return;dem=1;requestAnimationFrame(()=>{dem=0;tour=tour.then(()=>{const c=$('cv');c.height=864*F[fmt].h/1080;return dessine(c,fmt,edition?.numero||(dernier==null?0:dernier+1))}).catch(e=>console.error(e))})};
