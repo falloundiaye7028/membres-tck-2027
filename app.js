@@ -7,10 +7,10 @@ const net=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('fr
 // r : reçu (x, y, échelle) ; c : carte (x, y, échelle, angle)
 const F={'45':{h:1350,r:[52,448,384/440],c:[474,536,566/860,-2]},'916':{h:1920,r:[52,872,396/440],c:[486,972,556/860,-3]}};
 // fenêtre de la photo dans la carte (860 x 542) et place de la tête
-const B={x:508,y:8,w:344,h:526,hx:690,ht:60,hw:225};
+const B={x:498,y:0,w:362,h:542,hx:690,ht:62,hw:225};
 let fmt='45',ph=null,edition=null,dernier=null,membres=[],db=null,occupe=false,blobs={},dernierNum=0;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=3`),img('cachet.png'),document.fonts.load('800 46px Nom','Aé')]);
+const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=5`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // texte avec l'espacement serré de l'affiche, sans dépendre de ctx.letterSpacing
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*s.length};
@@ -24,11 +24,11 @@ async function dessine(cv,k,num){const f=F[k],[fo,ca]=await charge(k),S=cv.width
  const a=net($('prenom').value)||'Prénom',b=net($('nom').value)||'Nom',n=num?fn(num):'N° 000 000',G='#053D20',R='#D6141E',W='#fff';
  const carte=()=>{g.setTransform(S,0,0,S,0,0);g.translate(f.c[0],f.c[1]);g.scale(f.c[2],f.c[2]);g.rotate(f.c[3]*Math.PI/180)};
  // la photo, dans la fenêtre blanche de la carte
- carte();g.save();g.beginPath();g.moveTo(B.x+70,B.y);g.lineTo(B.x+B.w-37,B.y);g.arcTo(B.x+B.w,B.y,B.x+B.w,B.y+37,37);g.lineTo(B.x+B.w,B.y+B.h-37);g.arcTo(B.x+B.w,B.y+B.h,B.x+B.w-37,B.y+B.h,37);g.lineTo(B.x,B.y+B.h);g.closePath();g.clip();
+ carte();g.save();g.beginPath();g.roundRect(0,0,860,542,38);g.clip();g.beginPath();g.moveTo(566,0);g.bezierCurveTo(474,170,474,372,566,542);g.lineTo(860,542);g.lineTo(860,0);g.closePath();g.clip();
  if(ph){const q=place(f);g.drawImage(ph.c,q.x,q.y,ph.w*q.s,ph.h*q.s)}
  else{g.fillStyle='#b9ccbf';g.beginPath();g.ellipse(B.hx,210,82,104,0,0,7);g.fill();g.beginPath();g.ellipse(B.hx,545,190,200,0,Math.PI,0);g.fill()}
- g.restore();
- const z=Math.min(60,...[a,b].map(t=>100*462/large(g,t,100,-.03)));texte(g,a,44,218+z*.864,z,462,-.03,W);texte(g,b,44,218+z*1.07+z*.864,z,462,-.03,W);texte(g,n,44,471,54,440,-.03,W);
+ g.restore();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.save();g.beginPath();g.rect(566,0,294,542);g.clip();g.beginPath();g.roundRect(2,2,856,538,36);g.stroke();g.restore();
+ const z=Math.min(58,...[a,b].map(t=>100*420/large(g,t,100,-.03)));texte(g,a,44,206+z*.864,z,420,-.03,W);texte(g,b,44,206+z*1.07+z*.864,z,420,-.03,W);texte(g,n,44,430+54*.864,54,390,-.03,W);
  // le cachet, à cheval sur le bord de la photo, sous le visage
  g.translate(540,444);g.rotate(-14*Math.PI/180);g.drawImage(ca,-92,-92,184,184);
  // le reçu
