@@ -36,7 +36,7 @@ form{display:grid;gap:20px;align-content:start}.z{display:flex;gap:16px;align-it
 </section>
 <div id="app" hidden>
 <style>#dep{background:#FFF4CF}#dep .c{padding-block:22px;display:grid;gap:12px}#dep h2{font-size:28px}#fd{display:flex;flex-wrap:wrap;gap:14px;align-items:end}#fd>div{flex:1 1 220px;max-width:320px}</style>
-<section id="dep" hidden><div class="c"><h2 id="depT">Avant de commencer</h2><p id="depP">Écrivez les deux chiffres de votre dernière affiche. La page continue à partir de là.</p><form id="fd" novalidate><div><label for="dn">Dernier N° d'affiche</label><input type="text" id="dn" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="00010900"></div><div><label for="dt">Total de 7.000 encaissés</label><input type="text" id="dt" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="208.109"></div><button>Enregistrer</button></form><p id="ds" role="status" class="n"></p></div></section>
+<section id="dep" hidden><div class="c"><h2 id="depT">Avant de commencer</h2><p id="depP">Écrivez les deux chiffres de votre dernière affiche. La page continue à partir de là.</p><form id="fd" novalidate><div><label for="dn">Dernier N° d'affiche</label><input type="text" id="dn" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="00010900"></div><div><label for="dt">Total encaissé (somme en F CFA ou nombre de 7.000)</label><input type="text" id="dt" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="208.109"></div><button>Enregistrer</button></form><p id="ds" role="status" class="n"></p></div></section>
 <main class="c"><form id="f" novalidate>
 <p class="n" id="moi">Affiches faites par <b id="moiN"></b> <button type="button" class="s" id="autre" style="min-height:36px;padding:6px 12px;font-size:14px;margin-left:8px">Ce n'est pas moi</button></p>
 <div id="edit" hidden><span>Vous refaites l'affiche <b id="editN"></b>. Le numéro ne change pas.</span><button type="button" class="s" id="annul">Annuler</button></div>
@@ -62,5 +62,5 @@ details{border-top:1px solid var(--l);padding-top:14px}summary{cursor:pointer;fo
 <p class="n">Cette liste est séparée de celle des membres 2027. Seul le responsable voit les téléphones. Les photos ne sont pas gardées.</p></div></section>
 </div>
 <script src="../reglage.js?v=2"></script>
-<script src="app.js?v=5" defer></script>
+<script src="app.js?v=6" defer></script>
 </body></html>
