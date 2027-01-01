@@ -10,7 +10,7 @@ const F={'45':{h:1350,c:[232,422,616/860,0]},'916':{h:1920,c:[120,612,840/860,0]
 const B={x:498,y:0,w:362,h:542,hx:690,ht:62,hw:225};
 let fmt='45',ph=null,edition=null,dernier=null,membres=[],db=null,occupe=false,blobs={},dernierNum=0;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=9`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
+const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=10`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // texte avec l'espacement serré de l'affiche, sans dépendre de ctx.letterSpacing
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*s.length};
