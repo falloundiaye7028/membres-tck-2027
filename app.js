@@ -96,7 +96,7 @@ for(const k of['45','916']){$('d'+k).onclick=()=>sauve(k,'Image enregistrée.');
  // partage direct du téléphone s'il est permis ici, sinon enregistrement puis envoi
  $('p'+k).onclick=async()=>{const f=new File([blobs[k]],nomF(k),{type:'image/jpeg'});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text:$('txt').value});$('dm').textContent='Image partagée.';return}}catch(e){if(e.name=='AbortError'){$('dm').textContent='Partage annulé.';return}}
   await sauve(k,"Image prête. Ouvrez WhatsApp ou Facebook ci-dessous et ajoutez-la.")}}
-$('txt').value="Je suis membre de Touba Ca Kanam pour 2027.\nÀ votre tour : 12.000 F de cotisation annuelle et 5.000 F pour la carte de membre.\nInfos : 78 544 33 33\nwww.toubacakanam.org";
+$('txt').value="Je suis membre de Touba Ca Kanam pour 2027.\nÀ votre tour : 12.000 F de contribution annuelle et 5.000 F pour la carte de membre.\nInfos : 78 544 33 33\nwww.toubacakanam.org";
 const lien=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent($('txt').value);lien();$('txt').oninput=lien;
 $('cop').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').value);$('cm').textContent='Message copié.'}catch{$('txt').focus();$('txt').select();$('cm').textContent='Le message est sélectionné : copiez-le.'}};
 // ---------- registre ----------
