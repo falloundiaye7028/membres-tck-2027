@@ -39,6 +39,7 @@ form{display:grid;gap:20px;align-content:start}.z{display:flex;gap:16px;align-it
 <div><input type="file" id="photo" accept="image/*"><label class="z" for="photo" id="zone"><span id="zt">Photo du membre<br><small class="n">De face, bien éclairée, de la tête à la poitrine</small></span><i id="zb">Choisir</i></label><p id="pm" role="status" class="n" style="margin-top:8px"></p></div>
 <div class="duo"><div><label for="prenom">Prénom</label><input type="text" id="prenom" autocapitalize="words" maxlength="40" autocomplete="off"></div><div><label for="nom">Nom</label><input type="text" id="nom" autocapitalize="words" maxlength="30" autocomplete="off"></div></div>
 <div><label for="tel">Téléphone du membre <span class="n" id="ind">(+221)</span></label><input type="tel" id="tel" inputmode="tel" maxlength="24" autocomplete="off"><p class="n" id="telm" role="status">Gardé dans la liste. Il n'apparaît pas sur le visuel.</p></div>
+<div><label for="fonc">Fonction</label><input type="text" id="fonc" maxlength="60" autocomplete="off"><p class="n">Gardée dans la liste. Elle n'apparaît pas sur la carte.</p></div>
 <p id="dbl" class="err" hidden></p>
 <div><label class="ck"><input type="checkbox" id="ok1"><span id="ok1t">J'ai vérifié le paiement : 12.000 F + 5.000 F = 17.000 F CFA reçus.</span></label><label class="ck"><input type="checkbox" id="ok2"><span>Le membre accepte que sa photo et son nom soient publiés.</span></label></div>
 <div><div class="bt"><button id="go" disabled>Créer le visuel</button><button type="button" class="s" id="sans" hidden>Enregistrer sans refaire l'image</button></div><p id="msg" role="status" style="margin-top:10px"></p></div>
@@ -53,9 +54,9 @@ details{border-top:1px solid var(--l);padding-top:14px}summary{cursor:pointer;fo
 <details id="adm" hidden><summary>Régler le prochain numéro</summary><form id="fa"><div><label for="dep">Le prochain membre aura le numéro</label><br><input type="number" id="dep" min="1" max="999999" step="1"></div><button>Enregistrer</button></form><p id="am" role="status" class="n" style="margin-top:8px">Utile si des cartes ont déjà été données. Le numéro peut seulement avancer.</p></details>
 <div class="bt" style="align-items:center"><button type="button" class="s" id="csv" hidden>Télécharger la liste (Excel)</button><span id="csvM" role="status" class="n"></span></div>
 <div><button type="button" class="s" id="sortir">Sortir</button></div>
-<p class="n">Le registre garde le prénom, le nom, le pays, le téléphone, le numéro et la date. Seul le responsable voit les téléphones. Les photos ne sont pas gardées.</p></div></section>
+<p class="n">Le registre garde le prénom, le nom, le pays, le téléphone, la fonction, le numéro et la date. Seul le responsable voit les téléphones. Les photos ne sont pas gardées.</p></div></section>
 </div>
 <script src="ort.wasm.min.js" defer></script>
 <script src="reglage.js?v=2"></script>
-<script src="app.js?v=14" defer></script>
+<script src="app.js?v=15" defer></script>
 </body></html>
