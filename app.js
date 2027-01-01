@@ -5,12 +5,12 @@ const net=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('fr
 // ---------- affiche ----------
 // repères de chaque format, en pixels sur 1080 de large
 // r : reçu (x, y, échelle, angle) ; c : carte (x, y, échelle, angle)
-const F={'45':{h:1350,r:[190,376,1,1.5],c:[150,752,770/860,-3]},'916':{h:1920,r:[120,664,840/700,1.5],c:[76,1146,928/860,-3]}};
+const F={'45':{h:1350,r:[56,350,610/660,0],c:[316,682,692/860,-4]},'916':{h:1920,r:[60,556,780/660,0],c:[140,976,876/860,-4]}};
 // fenêtre de la photo dans la carte (860 x 542) et place de la tête
 const B={x:498,y:0,w:362,h:542,hx:690,ht:62,hw:225};
 let fmt='45',ph=null,edition=null,dernier=null,membres=[],db=null,occupe=false,blobs={},dernierNum=0;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=7`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
+const calques={},charge=k=>calques[k]??=Promise.all([img(`fond${k}.jpg?v=8`),img('cachet.png?v=5'),document.fonts.load('800 46px Nom','Aé')]);
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // texte avec l'espacement serré de l'affiche, sans dépendre de ctx.letterSpacing
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*s.length};
@@ -32,7 +32,7 @@ async function dessine(cv,k,num){const f=F[k],[fo,ca]=await charge(k),S=cv.width
  // le cachet, à cheval sur le bord de la photo, sous le visage
  g.translate(540,444);g.rotate(-14*Math.PI/180);g.drawImage(ca,-92,-92,184,184);
  // le numéro sur le reçu, aligné à droite
- g.setTransform(S,0,0,S,0,0);g.translate(f.r[0],f.r[1]);g.scale(f.r[2],f.r[2]);g.rotate(f.r[3]*Math.PI/180);texte(g,n,654-large(g,n,36,-.03),52+36*.864,36,376,-.03,'#4b6656');
+ g.setTransform(S,0,0,S,0,0);g.translate(f.r[0],f.r[1]);g.scale(f.r[2],f.r[2]);g.rotate(f.r[3]*Math.PI/180);texte(g,n,620-large(g,n,32,-.03),47+32*.864,32,376,-.03,'#4b6656');
  g.setTransform(1,0,0,1,0,0)}
 let dem=0,tour=Promise.resolve();
 const apercu=()=>{if(dem)return;dem=1;requestAnimationFrame(()=>{dem=0;tour=tour.then(()=>{const c=$('cv');c.height=864*F[fmt].h/1080;return dessine(c,fmt,edition?.numero||(dernier==null?0:dernier+1))}).catch(e=>console.error(e))})};
