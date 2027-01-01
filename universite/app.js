@@ -9,7 +9,7 @@ const cle=s=>nets(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'
 const F={a:{h:1528,p:[702,814,318,450],n:[934,118],r:1066,c:[1292,38]},st:{h:1920,p:[692,1022,328,528],n:[1160,134],r:1318,c:[1606,40]}},MON={F:'F CFA','€':'EUROS',$:'DOLLARS',reais:'REAIS',pesos:'PESOS','£':'LIVRES',CHF:'CHF'};
 let fmt='a',ph=null,edition=null,etatN=null,aff=[],db=null,occupe=false,blobs={},chef=false,regler=false;
 const img=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>n(new Error(s));i.src=s});
-const calques={},charge=k=>calques[k]??=Promise.all([img(`fond_${k}.jpg?v=1`),document.fonts.load('800 46px Nom','Aé€')]).catch(e=>{delete calques[k];throw e});
+const calques={},charge=k=>calques[k]??=Promise.all([img(`fond_${k}.jpg?v=1`),document.fonts.load('800 46px Nom','Aé€'),img('cachet.png?v=1')]).catch(e=>{delete calques[k];throw e});
 const nouv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const large=(g,s,z,e)=>{g.font=`800 ${z}px Nom`;return g.measureText(s).width+e*z*(s.length-1)};
 function texte(g,s,x,y,z,e,c){g.font=`800 ${z}px Nom`;g.fillStyle=c;[...s].forEach((l,i,a)=>g.fillText(l,x+g.measureText(a.slice(0,i+1).join('')).width-g.measureText(l).width+e*z*i,y))}
@@ -18,10 +18,12 @@ const chiffres=t=>/^(\d{1,12}|\d{1,3}([ .,\u202f\u00a0]\d{3}){1,3})$/.test(t.tri
 const somme=()=>{const n=chiffres($('somme').value),d=$('mon').value;if(!n||(d=='F'&&n<7000))return null;return{n,d,t:d=='$'?'$'+pt(n):pt(n)+' '+d,gros:pt(n),nb:d=='F'?Math.floor(n/7000):chiffres($('nb').value)||0}};
 const bon=()=>{const s=somme();return s&&s.nb>0?s:null};
 function place(f){const[x,y,w,h]=f.p,s=Math.max(w/ph.w,h/ph.h)*$('zoom').value,W=ph.w*s,H=ph.h*s;return{x:x+(w-W)*ph.cx,y:y+(h-H)*ph.cy,w:W,h:H}}
-async function dessine(cv,k,v){const f=F[k],[fo]=await charge(k),S=cv.width/1080,g=cv.getContext('2d');g.imageSmoothingQuality='high';
+async function dessine(cv,k,v){const f=F[k],[fo,,ca]=await charge(k),S=cv.width/1080,g=cv.getContext('2d');g.imageSmoothingQuality='high';
  g.setTransform(1,0,0,1,0,0);g.drawImage(fo,0,0,cv.width,cv.height);g.setTransform(S,0,0,S,0,0);
  const[x,y,w,h]=f.p;g.save();g.beginPath();g.roundRect(x,y,w,h,26);g.clip();
  if(ph){const q=place(f);g.drawImage(ph.c,q.x,q.y,q.w,q.h)}else{g.fillStyle='#b9ccbf';g.beginPath();g.ellipse(x+w/2,y+h*.38,66,84,0,0,7);g.fill();g.beginPath();g.ellipse(x+w/2,y+h,138,150,0,Math.PI,0);g.fill()}g.restore();
+ // le cachet de Touba Ca Kanam, sur le coin bas de la photo, loin du visage
+ g.save();g.translate(x+w-50,y+h-80);g.rotate(-12*Math.PI/180);g.drawImage(ca,-100,-100,200,200);g.restore();
  // nom : deux lignes au plus ; un nom long est coupé au milieu
  let a=nom1()||'Nom de la personne',b=nom2(),L=[a];const M=596,e=-.045;if(b)L=[a,b];else if(large(g,a,62,e)>M){const m=a.split(' ');let best=null;for(let i=1;i<m.length;i++){const u=m.slice(0,i).join(' '),t=m.slice(i).join(' '),d=Math.max(large(g,u,62,e),large(g,t,62,e));if(!best||d<best[0])best=[d,u,t]}if(best)L=[best[1],best[2]]}
  const mz=f.n[1]/2*.98,zs=L.map(t=>Math.min(L.length>1?mz:84,62*M/large(g,t,62,e)));if(!b&&L[1])zs[0]=zs[1]=Math.min(...zs);if(b)zs[1]=Math.min(zs[1],zs[0]*1.06,54*f.n[1]/118);
